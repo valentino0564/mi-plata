@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F6BFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Plata">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mi Plata</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
+<style>
+/* Layout: una sola columna tipo app de celular. Arriba lo que te queda,
+   en el medio el formulario de gastos, abajo el detalle y los meses cerrados. */
+html { background: #F3F6FF; }
+:root {
+  --bg: #F3F6FF;
+  --surface: #FFFFFF;
+  --ink: #1B2150;
+  --ink-soft: #565D8C;
+  --line: #DDE3F7;
+  --primary: #2F6BFF;
+  --primary-deep: #1F4FD8;
+  --primary-soft: #E4ECFF;
+  --sun: #FFC233;
+  --sun-ink: #2B2000;
+  --warn: #D92D4B;
+  --warn-soft: #FFE3E8;
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 18px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--font-body);
+  padding-block: 12px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
+.brand { margin: 0; font: 800 28px/1 var(--font-display); letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+.brand::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--sun); box-shadow: inset -5px -5px 0 rgba(43, 32, 0, 0.12); }
+#view { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h2 { margin: 0 0 12px; font: 700 21px/1.2 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+h3 { margin: 0 0 8px; font: 700 13px var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+p { margin: 0; }
+.muted { color: var(--ink-soft); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+
+/* Hero */
+.hero { background: var(--primary); color: #fff; border-radius: 24px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hero.over { background: var(--warn); }
+.hero.sun { background: var(--sun); color: var(--sun-ink); }
+.eyebrow { font: 700 13px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
+.big { font: 800 clamp(40px, 13vw, 58px)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bar { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 99px; background: var(--sun); }
+.hero.over .bar > span { background: #fff; }
+.hero.sun .bar { background: rgba(43, 32, 0, 0.16); }
+.hero.sun .bar > span { background: var(--sun-ink); }
+.hero-row { display: flex; gap: 12px 24px; flex-wrap: wrap; }
+.hero-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-row span { font-size: 13px; opacity: 0.9; }
+.hero-row b { font: 700 22px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.hero-foot { font-size: 14px; opacity: 0.95; }
+.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.banner { background: var(--sun); color: var(--sun-ink); border-radius: 16px; padding: 14px 16px; display: flex; gap: 10px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.banner p { font-weight: 600; flex: 1 1 200px; }
+
+/* Buttons */
+.btn { min-height: 50px; border-radius: 14px; border: 0; font: 700 16px var(--font-body); padding: 0 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.block { width: 100%; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-deep); }
+.btn.sun { background: var(--sun); color: var(--sun-ink); }
+.btn.ghost { background: var(--primary-soft); color: var(--primary-deep); }
+.btn.dark { background: var(--sun-ink); color: #fff; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Forms */
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field label, .field .lbl { display: block; margin-bottom: 6px; font: 600 13px var(--font-body); letter-spacing: 0.03em; color: var(--ink-soft); }
+input[type=text], input[type=number], input[type=date] {
+  width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: 500 16px var(--font-body);
+}
+input[type=number] { font-variant-numeric: tabular-nums; }
+.money { position: relative; }
+.money > span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-soft); pointer-events: none; }
+.money input { padding-left: 32px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.error { background: var(--warn-soft); color: #8F1530; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+
+/* Category tiles */
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 74px; padding: 10px 6px; border-radius: 16px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: 600 13.5px var(--font-body); cursor: pointer; text-align: center; overflow-wrap: anywhere;
+}
+.chip svg { width: 24px; height: 24px; flex: none; stroke: var(--cat); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chip[aria-pressed="true"] { background: var(--cat); border-color: var(--cat); color: var(--cat-ink); }
+.chip[aria-pressed="true"] svg { stroke: var(--cat-ink); }
+.subs { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.sm { flex-direction: row; min-height: 40px; padding: 6px 14px; border-radius: 99px; font-size: 14.5px; }
+
+/* Category breakdown */
+.cat-rows { display: flex; flex-direction: column; gap: 14px; }
+.cat-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.cat-ico { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 11px; background: var(--cat); display: grid; place-items: center; }
+.cat-ico svg, .exp .cat-ico svg { width: 18px; height: 18px; stroke: var(--cat-ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cat-name { font-weight: 600; }
+.cat-name small { font-weight: 500; color: var(--ink-soft); margin-left: 4px; }
+.cat-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.track { grid-column: 2 / 4; height: 8px; border-radius: 99px; background: var(--primary-soft); overflow: hidden; }
+.track > span { display: block; height: 100%; border-radius: 99px; background: var(--cat); }
+
+/* Expense list */
+.day { margin: 16px 0 2px; font: 700 12.5px var(--font-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft); }
+.day:first-of-type { margin-top: 0; }
+.exp { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.exp-title { font-weight: 600; overflow-wrap: anywhere; }
+.exp-detail { font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.exp-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.del { width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; display: grid; place-items: center; }
+.del svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.del:hover { background: var(--warn-soft); color: var(--warn); }
+.empty { color: var(--ink-soft); }
+
+/* Summary extras */
+.stats { display: flex; flex-direction: column; gap: 10px; }
+.stats p { display: flex; gap: 10px; align-items: baseline; }
+.stats p::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); transform: translateY(-1px); }
+.imp { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.imp:first-of-type { border-top: 0; padding-top: 0; }
+.imp span:first-child { overflow-wrap: anywhere; }
+.imp b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* History */
+.hist { display: flex; flex-direction: column; gap: 8px; }
+.hist-item { width: 100%; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; color: var(--ink); font: 500 15px var(--font-body); }
+.hist-item:hover { border-color: var(--primary); }
+.hist-item small { display: block; color: var(--ink-soft); font-size: 13.5px; }
+.hist-item b { font: 700 18px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hist-item b.neg { color: var(--warn); }
+
+.foot { text-align: center; font-size: 13px; color: var(--ink-soft); padding: 4px 8px; }
+.row-actions { display: flex; flex-direction: column; gap: 10px; }
+
+.toast {
+  position: fixed; z-index: 20; margin: 0 auto; max-width: 528px;
+  left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 14px 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600;
+  box-shadow: 0 10px 30px rgba(27, 33, 80, 0.28);
+}
+.toast-btn { background: var(--sun); color: var(--sun-ink); border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; font: 700 15px var(--font-body); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .bar > span, .track > span { transition: width 0.4s ease; }
+  .chip { transition: background-color 0.15s ease, border-color 0.15s ease; }
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="top"><h1 class="brand">Mi Plata</h1></header>
+  <main id="view"></main>
+  <p id="status" class="foot"></p>
+</div>
+<div id="toast" class="toast" role="status" hidden>
+  <span id="toast-msg"></span>
+  <button type="button" id="toast-act" class="toast-btn" hidden>Deshacer</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ICONS = {
+    casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    comida: '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18"/><path d="M17 21V3c-2.2 1.5-3.5 4-3.5 7.5 0 1.5 1.2 2.5 3.5 2.5"/>',
+    servicios: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    amigos: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21 19"/>',
+    novia: '<path d="M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 20 9.8C20 15.5 12 20.5 12 20.5z"/>',
+    otros: '<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>',
+    imprevistos: '<path d="M12 3.5l10 17.5H2z"/><path d="M12 10v5M12 18h.01"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>'
+  };
+
+  var CATS = [
+    { id: 'casa', name: 'Casa', color: '#2F6BFF', ink: '#FFFFFF', label: 'Nota (opcional)', ph: 'Ej: alquiler, expensas' },
+    { id: 'comida', name: 'Comida', color: '#FF8A3D', ink: '#2B1500', label: 'Nota (opcional)', ph: 'Ej: súper, delivery' },
+    { id: 'servicios', name: 'Servicios', color: '#7C4DFF', ink: '#FFFFFF', subs: ['Internet', 'Luz', 'Agua', 'Gas', 'Celular', 'Streaming', 'Otro servicio'], label: 'Nota (opcional)', ph: 'Ej: factura del mes' },
+    { id: 'amigos', name: 'Amigos', color: '#FFC233', ink: '#2B2000', label: 'Nota (opcional)', ph: 'Ej: salida del sábado' },
+    { id: 'novia', name: 'Novia', color: '#E5287A', ink: '#FFFFFF', label: 'Nota (opcional)', ph: 'Ej: cena, regalo' },
+    { id: 'otros', name: 'Otros', color: '#22C3D6', ink: '#00323A', label: '¿En qué fue?', ph: 'Ej: corte de pelo', need: 'Anotá en qué fue el gasto.' },
+    { id: 'imprevistos', name: 'Imprevistos', color: '#D92D4B', ink: '#FFFFFF', label: '¿Qué pasó?', ph: 'Ej: se rompió la heladera', need: 'Contá qué fue el imprevisto.' }
+  ];
+  var CAT_BY = {};
+  CATS.forEach(function (c) { CAT_BY[c.id] = c; });
+
+  var KEY = 'miplata:v1';
+  var fmt = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+  function money(n) { return fmt.format(Math.round(n)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return iso(new Date()); }
+  function parseD(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function addDays(s, n) { var d = parseD(s); d.setDate(d.getDate() + n); return iso(d); }
+  function dayDiff(a, b) { return Math.round((parseD(b) - parseD(a)) / 864e5); }
+  function dShort(s) { return parseD(s).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', ''); }
+  function dLong(s) { return parseD(s).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); }
+  function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+  function parseAmt(v) {
+    var n = parseFloat(String(v).replace(',', '.'));
+    return isFinite(n) && n < 1e12 ? Math.round(n * 100) / 100 : NaN;
+  }
+  function $(id) { return document.getElementById(id); }
+  function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[id] + '</svg>'; }
+  function catStyle(c) { return '--cat:' + c.color + ';--cat-ink:' + c.ink; }
+
+  /* ---------- Estado ---------- */
+  var state = { v: 1, cycles: [] };
+  var view = 'loading';
+  var lastView = '';
+  var summaryId = null;
+  var formError = '';
+  var draft = { cat: null, sub: null, detail: '', amount: '', date: '' };
+  var cobro = { amount: '', date: '' };
+  var mode = 'local';
+  var ref = null;
+  var saveStatus = '';
+  var saving = false;
+  var dirty = false;
+  var lastDeleted = null;
+  var toastTimer = null;
+
+  function normalize(d) {
+    var out = { v: 1, cycles: [] };
+    var arr = d && Array.isArray(d.cycles) ? d.cycles : [];
+    arr.forEach(function (c) {
+      if (!c || typeof c.start !== 'string' || !(Number(c.income) >= 0)) return;
+      var cy = { id: String(c.id || uid()), start: c.start, income: Number(c.income), expenses: [] };
+      if (typeof c.end === 'string' && c.end) cy.end = c.end;
+      (Array.isArray(c.expenses) ? c.expenses : []).forEach(function (e) {
+        if (!e || !CAT_BY[e.cat] || !(Number(e.amount) > 0) || typeof e.date !== 'string') return;
+        cy.expenses.push({ id: String(e.id || uid()), date: e.date, cat: e.cat, sub: String(e.sub || ''), detail: String(e.detail || ''), amount: Number(e.amount) });
+      });
+      out.cycles.push(cy);
+    });
+    return out;
+  }
+  function canon(s) { return JSON.stringify(normalize(s)); }
+  function active() { return state.cycles.find(function (c) { return !c.end; }) || null; }
+  function defaultDate(c) { var t = todayStr(); return t < c.start ? c.start : t; }
+  function totals(c) {
+    var by = {}, spent = 0;
+    c.expenses.forEach(function (e) { by[e.cat] = (by[e.cat] || 0) + e.amount; spent += e.amount; });
+    return { spent: spent, left: c.income - spent, by: by };
+  }
+  function rangeLabel(c) { return dShort(c.start) + ' al ' + dShort(c.end) + ' de ' + parseD(c.end).getFullYear(); }
+
+  /* ---------- Guardado ---------- */
+  function readLocal() {
+    try { var raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
+    return normalize(null);
+  }
+  function updateStatus() {
+    var t = '';
+    if (view !== 'loading') {
+      if (saveStatus === 'error') t = 'No se pudo guardar el último cambio. Revisá tu conexión y probá de nuevo.';
+      else t = mode === 'db' ? 'Tus datos se guardan en tu cuenta y son privados.' : 'Tus datos se guardan solo en este navegador.';
+    }
+    $('status').textContent = t;
+  }
+  function persist() {
+    dirty = true;
+    if (saving) return;
+    saving = true;
+    (async function () {
+      while (dirty) {
+        dirty = false;
+        var body = JSON.parse(JSON.stringify(state));
+        try {
+          if (mode === 'db') await ref.set(body);
+          else localStorage.setItem(KEY, JSON.stringify(body));
+          saveStatus = 'ok';
+        } catch (e) { saveStatus = 'error'; }
+      }
+      saving = false;
+      updateStatus();
+    })();
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+  }
+  function onRemote(snap) {
+    if (snap.metadata && snap.metadata.hasPendingWrites) return;
+    if (saving || dirty || !snap.exists) return;
+    var data = snap.data();
+    if (canon(data) === canon(state)) return;
+    state = normalize(data);
+    if (view === 'home' && !active()) view = 'start';
+    else if (view === 'start' && active()) view = 'home';
+    render();
+  }
+  async function init() {
+    render();
+    var loaded = false;
+    try {
+      if (window.claude && window.claude.use) {
+        var res = await withTimeout(Promise.all([window.claude.use('db'), window.claude.use('user')]), 7000);
+        var db = res[0], user = res[1];
+        var id = user ? await user.id() : null;
+        if (db && id) {
+          var r = db.doc('data/users/' + id + '/app');
+          var snap = await withTimeout(r.get(), 8000);
+          if (snap.exists) state = normalize(snap.data());
+          ref = r; mode = 'db'; loaded = true;
+          r.onSnapshot(onRemote, function () {});
+        }
+      }
+    } catch (e) { loaded = false; }
+    if (!loaded) { mode = 'local'; state = readLocal(); }
+    var c = active();
+    view = c ? 'home' : 'start';
+    if (!c) cobro = { amount: '', date: todayStr() };
+    render();
+  }
+
+  /* ---------- Vistas ---------- */
+  function bannerHTML(c) {
+    var d = dayDiff(c.start, todayStr());
+    if (d < 28) return '';
+    return '<div class="banner"><p>Ya pasaron ' + d + ' días desde tu cobro. Si ya cobraste de nuevo, registralo y te muestro el resumen.</p>' +
+      '<button type="button" class="btn dark" data-act="go-new">Registrar cobro</button></div>';
+  }
+  function heroHTML(c, t) {
+    var over = t.left < 0;
+    var pct = c.income > 0 ? Math.min(100, Math.round(t.spent / c.income * 100)) : 0;
+    var d = dayDiff(c.start, todayStr()) + 1;
+    var foot = d >= 1 ? 'Cobro del ' + dLong(c.start) + ' · día ' + d : 'Tu cobro es el ' + dLong(c.start) + '. Podés anotar gastos desde ese día.';
+    return '<section class="hero' + (over ? ' over' : '') + '" aria-label="Tu plata este mes">' +
+      '<p class="eyebrow">' + (over ? 'Te pasaste por' : 'Te quedan') + '</p>' +
+      '<p class="big">' + money(Math.abs(t.left)) + '</p>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Porcentaje del cobro gastado"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="hero-row"><div><span>Cobraste</span><b>' + money(c.income) + '</b></div><div><span>Gastaste</span><b>' + money(t.spent) + '</b></div></div>' +
+      '<p class="hero-foot">' + foot + ' · <button type="button" class="link" data-act="go-edit">Corregir cobro</button></p></section>';
+  }
+  function expenseFormHTML(c) {
+    var cat = CAT_BY[draft.cat];
+    var date = draft.date || defaultDate(c);
+    var h = '<form class="card form" id="expense-form" novalidate><h2>Anotar un gasto</h2>';
+    h += '<div class="field"><span class="lbl">¿En qué gastaste?</span><div class="chips">' + CATS.map(function (k) {
+      return '<button type="button" class="chip" style="' + catStyle(k) + '" data-act="pick-cat" data-id="' + k.id + '" aria-pressed="' + (draft.cat === k.id) + '">' + icon(k.id) + '<span>' + k.name + '</span></button>';
+    }).join('') + '</div></div>';
+    if (cat && cat.subs) {
+      h += '<div class="field" style="' + catStyle(cat) + '"><span class="lbl">¿Cuál servicio?</span><div class="subs">' + cat.subs.map(function (s) {
+        return '<button type="button" class="chip sm" data-act="pick-sub" data-sub="' + esc(s) + '" aria-pressed="' + (draft.sub === s) + '"><span>' + esc(s) + '</span></button>';
+      }).join('') + '</div></div>';
+    }
+    if (cat) {
+      h += '<div class="field"><label for="f-detail">' + cat.label + '</label><input type="text" id="f-detail" maxlength="80" autocomplete="off" placeholder="' + esc(cat.ph) + '" value="' + esc(draft.detail) + '"></div>';
+    }
+    h += '<div class="pair"><div class="field"><label for="f-amount">Monto</label><div class="money"><span>$</span><input type="number" id="f-amount" inputmode="decimal" step="any" min="0" placeholder="0" value="' + esc(draft.amount) + '"></div></div>' +
+      '<div class="field"><label for="f-date">Fecha</label><input type="date" id="f-date" min="' + c.start + '" value="' + date + '"></div></div>';
+    if (formError) h += '<p class="error" role="alert">' + esc(formError) + '</p>';
+    h += '<button type="submit" class="btn primary block">Anotar gasto</button></form>';
+    return h;
+  }
+  function catRowsHTML(t) {
+    var rows = CATS.filter(function (k) { return t.by[k.id] > 0; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; });
+    if (!rows.length) return '';
+    var top = t.by[rows[0].id];
+    return '<div class="cat-rows">' + rows.map(function (k) {
+      var v = t.by[k.id];
+      var w = Math.max(4, Math.round(v / top * 100));
+      var share = t.spent > 0 ? Math.round(v / t.spent * 100) : 0;
+      return '<div class="cat-row" style="' + catStyle(k) + '"><span class="cat-ico">' + icon(k.id) + '</span>' +
+        '<span class="cat-name">' + k.name + '<small>' + share + '%</small></span><span class="cat-amt">' + money(v) + '</span>' +
+        '<span class="track"><span style="width:' + w + '%"></span></span></div>';
+    }).join('') + '</div>';
+  }
+  function dayLabel(d) {
+    var diff = dayDiff(d, todayStr());
+    if (diff === 0) return 'Hoy';
+    if (diff === 1) return 'Ayer';
+    return parseD(d).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  }
+  function listHTML(c) {
+    var sorted = c.expenses.slice().reverse().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var h = '', cur = '';
+    sorted.forEach(function (e) {
+      if (e.date !== cur) { cur = e.date; h += '<h3 class="day">' + esc(dayLabel(e.date)) + '</h3>'; }
+      var k = CAT_BY[e.cat];
+      var title = e.sub ? k.name + ' · ' + e.sub : k.name;
+      h += '<div class="exp" style="' + catStyle(k) + '"><span class="cat-ico">' + icon(k.id) + '</span>' +
+        '<div><div class="exp-title">' + esc(title) + '</div>' + (e.detail ? '<div class="exp-detail">' + esc(e.detail) + '</div>' : '') + '</div>' +
+        '<span class="exp-amt">' + money(e.amount) + '</span>' +
+        '<button type="button" class="del" data-act="del" data-id="' + esc(e.id) + '" aria-label="Borrar gasto de ' + esc(title) + '">' + '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.x + '</svg></button></div>';
+    });
+    return h;
+  }
+  function historyHTML() {
+    var past = state.cycles.filter(function (c) { return c.end; }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    if (!past.length) return '';
+    return '<section class="card"><h2>Meses anteriores</h2><div class="hist">' + past.map(function (c) {
+      var t = totals(c);
+      return '<button type="button" class="hist-item" data-act="open-summary" data-id="' + esc(c.id) + '"><span>' + esc(rangeLabel(c)) +
+        '<small>Gastaste ' + money(t.spent) + '</small></span><b class="' + (t.left < 0 ? 'neg' : '') + '">' + (t.left < 0 ? '−' : '') + money(Math.abs(t.left)) + '</b></button>';
+    }).join('') + '</div></section>';
+  }
+  function homeHTML() {
+    var c = active(), t = totals(c);
+    var h = bannerHTML(c) + heroHTML(c, t) + expenseFormHTML(c);
+    h += '<section class="card"><h2>En qué se va la plata</h2>' +
+      (c.expenses.length ? catRowsHTML(t) : '<p class="empty">Todavía no anotaste gastos. Elegí una categoría arriba y cargá el primero.</p>') + '</section>';
+    if (c.expenses.length) h += '<section class="card"><h2>Tus gastos (' + c.expenses.length + ')</h2>' + listHTML(c) + '</section>';
+    h += '<section class="card"><h2>¿Volviste a cobrar?</h2><p class="muted" style="margin-bottom:14px">Registrá tu nuevo cobro y te muestro el resumen de este mes: cuánto gastaste y cuánto te quedó.</p>' +
+      '<button type="button" class="btn ghost block" data-act="go-new">Registrar nuevo cobro</button></section>';
+    h += historyHTML();
+    return h;
+  }
+  function cobroHTML(kind) {
+    var c = active();
+    var copy = {
+      first: ['Bienvenido', '¿Cuánto cobraste?', 'Anotá tu cobro y la fecha. Desde ese día empezás a registrar tus gastos.', 'Empezar'],
+      'new': ['Nuevo cobro', 'Registrá tu nuevo cobro', 'Al guardarlo se cierra este mes y te muestro el resumen.', 'Guardar y ver resumen'],
+      edit: ['Corregir', 'Corregir tu cobro', 'Cambiá el monto o la fecha de tu cobro actual.', 'Guardar cambios']
+    }[kind];
+    var min = kind === 'new' ? addDays(c.start, 1) : '';
+    var h = '<form class="card form" id="cobro-form" novalidate><div><p class="eyebrow muted">' + copy[0] + '</p><h2 style="margin-top:4px">' + copy[1] + '</h2><p class="muted">' + copy[2] + '</p></div>';
+    if (kind === 'new') {
+      var t = totals(c);
+      h += '<p class="muted">Este mes gastaste <b>' + money(t.spent) + '</b> de <b>' + money(c.income) + '</b>.</p>';
+    }
+    h += '<div class="field"><label for="c-amount">Monto cobrado</label><div class="money"><span>$</span><input type="number" id="c-amount" inputmode="decimal" step="any" min="0" placeholder="0" value="' + esc(cobro.amount) + '"></div></div>' +
+      '<div class="field"><label for="c-date">Fecha de cobro</label><input type="date" id="c-date"' + (min ? ' min="' + min + '"' : '') + ' value="' + esc(cobro.date) + '"></div>';
+    if (formError) h += '<p class="error" role="alert">' + esc(formError) + '</p>';
+    h += '<div class="row-actions"><button type="submit" class="btn primary block">' + copy[3] + '</button>' +
+      (kind === 'first' ? '' : '<button type="button" class="btn ghost block" data-act="cancel">Cancelar</button>') + '</div></form>';
+    return h;
+  }
+  function summaryHTML(c) {
+    var t = totals(c);
+    var left = t.left;
+    var pct = c.income > 0 ? Math.min(100, Math.round(t.spent / c.income * 100)) : 0;
+    var saved = c.income > 0 ? Math.round(left / c.income * 100) : 0;
+    var days = Math.max(1, dayDiff(c.start, c.end));
+    var h = '<section class="hero sun" aria-label="Resumen del mes"><p class="eyebrow">' + esc(rangeLabel(c)) + '</p>' +
+      '<p class="eyebrow">' + (left >= 0 ? 'Ahorraste' : 'Gastaste de más') + '</p>' +
+      '<p class="big">' + money(Math.abs(left)) + '</p>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Porcentaje del cobro gastado"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="hero-row"><div><span>Cobraste</span><b>' + money(c.income) + '</b></div><div><span>Gastaste</span><b>' + money(t.spent) + '</b></div>' +
+      '<div><span>' + (left >= 0 ? 'Ahorrado' : 'Pasado') + '</span><b>' + Math.abs(saved) + '%</b></div></div></section>';
+    if (c.expenses.length) {
+      var rows = CATS.filter(function (k) { return t.by[k.id] > 0; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; });
+      var topK = rows[0];
+      h += '<section class="card"><h2>Cómo se repartió</h2>' + catRowsHTML(t) + '</section>';
+      h += '<section class="card"><h2>Datos del mes</h2><div class="stats">' +
+        '<p>Lo que más pesó fue <b>' + topK.name + '</b>: ' + money(t.by[topK.id]) + ' (' + Math.round(t.by[topK.id] / t.spent * 100) + '% de lo gastado).</p>' +
+        '<p>Anotaste ' + c.expenses.length + (c.expenses.length === 1 ? ' gasto' : ' gastos') + ', unos ' + money(t.spent / days) + ' por día.</p></div></section>';
+    } else {
+      h += '<section class="card"><p class="empty">Este mes no anotaste gastos.</p></section>';
+    }
+    var imps = c.expenses.filter(function (e) { return e.cat === 'imprevistos'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    h += '<section class="card"><h2>Imprevistos</h2>' + (imps.length ? imps.map(function (e) {
+      return '<div class="imp"><span>' + esc(e.detail || 'Sin detalle') + '<br><small class="muted">' + esc(dShort(e.date)) + '</small></span><b>' + money(e.amount) + '</b></div>';
+    }).join('') : '<p class="empty">Sin imprevistos este mes.</p>') + '</section>';
+    h += '<button type="button" class="btn primary block" data-act="done-summary">' + (justClosed ? 'Seguir con el nuevo mes' : 'Volver') + '</button>';
+    return h;
+  }
+  var justClosed = false;
+
+  function render() {
+    var html = '';
+    if (view === 'loading') html = '<div class="card"><p class="muted">Cargando tu plata…</p></div>';
+    else if (view === 'start') html = cobroHTML('first');
+    else if (view === 'newcobro') html = cobroHTML('new');
+    else if (view === 'editcobro') html = cobroHTML('edit');
+    else if (view === 'summary') {
+      var c = state.cycles.find(function (x) { return x.id === summaryId; });
+      if (c && c.end) html = summaryHTML(c);
+      else { view = active() ? 'home' : 'start'; html = view === 'home' ? homeHTML() : cobroHTML('first'); }
+    }
+    else if (view === 'home') {
+      if (active()) html = homeHTML(); else { view = 'start'; html = cobroHTML('first'); }
+    }
+    $('view').innerHTML = html;
+    if (view !== lastView) { window.scrollTo(0, 0); lastView = view; }
+    updateStatus();
+  }
+
+  /* ---------- Acciones ---------- */
+  function fail(msg) { formError = msg; render(); }
+
+  function addExpense() {
+    var c = active(); if (!c) return;
+    var cat = CAT_BY[draft.cat];
+    var amount = parseAmt(draft.amount);
+    var date = draft.date || defaultDate(c);
+    if (!cat) return fail('Elegí una categoría.');
+    if (cat.subs && !draft.sub) return fail('Elegí qué servicio es.');
+    if (cat.need && !draft.detail.trim()) return fail(cat.need);
+    if (!(amount > 0)) return fail('Poné cuánto gastaste.');
+    if (date < c.start) return fail('La fecha no puede ser anterior a tu cobro (' + dLong(c.start) + ').');
+    c.expenses.push({ id: uid(), date: date, cat: cat.id, sub: draft.sub || '', detail: draft.detail.trim(), amount: amount });
+    draft = { cat: null, sub: null, detail: '', amount: '', date: date };
+    formError = '';
+    persist(); render(); showToast('Gasto anotado', false);
+  }
+
+  function submitCobro() {
+    var amount = parseAmt(cobro.amount), date = cobro.date;
+    if (!(amount > 0)) return fail('Poné cuánto cobraste.');
+    if (!date) return fail('Elegí la fecha de cobro.');
+    var cur = active();
+    if (view === 'start') {
+      state.cycles.push({ id: uid(), start: date, income: amount, expenses: [] });
+      draft = { cat: null, sub: null, detail: '', amount: '', date: '' };
+      view = 'home';
+    } else if (view === 'editcobro') {
+      var early = cur.expenses.some(function (e) { return e.date < date; });
+      if (early) return fail('Tenés gastos anteriores a esa fecha. Elegí una fecha más temprana.');
+      cur.income = amount; cur.start = date;
+      view = 'home';
+    } else if (view === 'newcobro') {
+      if (date <= cur.start) return fail('La fecha tiene que ser posterior a tu cobro anterior (' + dLong(cur.start) + ').');
+      var moved = cur.expenses.filter(function (e) { return e.date >= date; });
+      cur.expenses = cur.expenses.filter(function (e) { return e.date < date; });
+      cur.end = date;
+      state.cycles.push({ id: uid(), start: date, income: amount, expenses: moved });
+      summaryId = cur.id; justClosed = true;
+      draft = { cat: null, sub: null, detail: '', amount: '', date: '' };
+      view = 'summary';
+    }
+    formError = '';
+    persist(); render();
+  }
+
+  function deleteExpense(id) {
+    var c = active(); if (!c) return;
+    var i = c.expenses.findIndex(function (e) { return e.id === id; });
+    if (i < 0) return;
+    lastDeleted = { cid: c.id, exp: c.expenses[i], index: i };
+    c.expenses.splice(i, 1);
+    persist(); render(); showToast('Gasto borrado', true);
+  }
+
+  function showToast(msg, undo) {
+    $('toast-msg').textContent = msg;
+    $('toast-act').hidden = !undo;
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $('toast').hidden = true; }, undo ? 6000 : 2200);
+  }
+  $('toast-act').addEventListener('click', function () {
+    if (!lastDeleted) return;
+    var d = lastDeleted; lastDeleted = null;
+    var c = state.cycles.find(function (x) { return x.id === d.cid; });
+    if (c) c.expenses.splice(Math.min(d.index, c.expenses.length), 0, d.exp);
+    $('toast').hidden = true;
+    persist(); render();
+  });
+
+  function act(name, ds) {
+    var c = active();
+    if (name === 'pick-cat') {
+      if (draft.cat !== ds.id) { draft.cat = ds.id; draft.sub = null; }
+      formError = ''; render();
+    } else if (name === 'pick-sub') {
+      draft.sub = draft.sub === ds.sub ? null : ds.sub; formError = ''; render();
+    } else if (name === 'del') {
+      deleteExpense(ds.id);
+    } else if (name === 'go-new') {
+      cobro = { amount: '', date: todayStr() > c.start ? todayStr() : addDays(c.start, 1) };
+      formError = ''; view = 'newcobro'; render();
+    } else if (name === 'go-edit') {
+      cobro = { amount: String(c.income), date: c.start };
+      formError = ''; view = 'editcobro'; render();
+    } else if (name === 'cancel') {
+      formError = ''; view = c ? 'home' : 'start'; render();
+    } else if (name === 'open-summary') {
+      summaryId = ds.id; justClosed = false; view = 'summary'; render();
+    } else if (name === 'done-summary') {
+      justClosed = false; view = 'home'; render();
+    }
+  }
+
+  var V = $('view');
+  V.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (el) act(el.dataset.act, el.dataset);
+  });
+  V.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (ev.target.id === 'expense-form') addExpense();
+    else if (ev.target.id === 'cobro-form') submitCobro();
+  });
+  V.addEventListener('input', function (ev) {
+    var id = ev.target.id;
+    if (id === 'f-detail') draft.detail = ev.target.value;
+    else if (id === 'f-amount') draft.amount = ev.target.value;
+    else if (id === 'f-date') draft.date = ev.target.value;
+    else if (id === 'c-amount') cobro.amount = ev.target.value;
+    else if (id === 'c-date') cobro.date = ev.target.value;
+  });
+
+  init();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
